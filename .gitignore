@@ -1,0 +1,7 @@
+src/obj/
+src/bin/
+.vs/
+*.zip
+*.pdb
+GameData/FlightCompass/PluginData/
+GameData/FlightCompass/Plugins/*.dll
