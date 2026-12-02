@@ -43,3 +43,7 @@ MSBuild of your Visual Studio into `./GameData`, then copies that folder into th
 
 KSP folder: `--ksp-root`, else the `KSPRoot` environment variable, else `C:\Steam\SteamApps\common\Kerbal Space Program`.
 KSP 1.12 ships TextMeshPro inside `Assembly-CSharp.dll`, so no separate TMP reference is needed.
+
+## License
+
+MIT, see [LICENSE](LICENSE). A copy is in `GameData/FlightCompass` so it ships with the mod.
