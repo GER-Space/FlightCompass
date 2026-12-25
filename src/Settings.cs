@@ -24,6 +24,10 @@ namespace FlightCompass
         internal static float yOffset = 0f;
         /// <summary>how fast the card follows the heading, 0 = no damping</summary>
         internal static float damping = 10f;
+        /// <summary>show the active navigation waypoint (the one on the navball) on the card</summary>
+        internal static bool showWaypoint = true;
+        /// <summary>opacity of the waypoint marker, so the card stays readable below it</summary>
+        internal static float waypointOpacity = 0.5f;
 
         private static string FilePath =>
             Path.Combine(Path.Combine(Path.Combine(Path.Combine(KSPUtil.ApplicationRootPath, "GameData"), "FlightCompass"), "PluginData"), "FlightCompass.cfg");
@@ -50,6 +54,8 @@ namespace FlightCompass
                 node.TryGetValue("xOffset", ref xOffset);
                 node.TryGetValue("yOffset", ref yOffset);
                 node.TryGetValue("damping", ref damping);
+                node.TryGetValue("showWaypoint", ref showWaypoint);
+                node.TryGetValue("waypointOpacity", ref waypointOpacity);
                 if (scale < 0.25f || scale > 4f)
                 {
                     scale = 1f;
@@ -75,6 +81,8 @@ namespace FlightCompass
                 node.AddValue("xOffset", xOffset);
                 node.AddValue("yOffset", yOffset);
                 node.AddValue("damping", damping);
+                node.AddValue("showWaypoint", showWaypoint);
+                node.AddValue("waypointOpacity", waypointOpacity);
                 root.Save(FilePath);
             }
             catch (Exception e)

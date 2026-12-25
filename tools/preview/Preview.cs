@@ -70,6 +70,15 @@ static class Preview
             w.WriteLine(string.Format(CultureInfo.InvariantCulture, "L {0} {1} {2}", t, view.center.x + card.DegreeToX(d), view.center.y + (-view.height * 0.5f + 8f + 10f)));
         }
 
+        // waypoint marker (optional second argument: its bearing), placed like CompassView does
+        if (args.Length > 1)
+        {
+            float bearing = float.Parse(args[1], CultureInfo.InvariantCulture);
+            float degree = heading + Mathf.DeltaAngle(heading, bearing);
+            float x = Mathf.Clamp(card.DegreeToX(degree), -view.width * 0.5f, view.width * 0.5f);
+            w.WriteLine(string.Format(CultureInfo.InvariantCulture, "M {0} {1}", view.center.x + x, view.center.y));
+        }
+
         float shadeWidth = view.width * 0.22f;
         ShadeGraphic left = Make<ShadeGraphic>();
         left.from = new Color(0f, 0f, 0f, 0.9f); left.to = Color.clear; left.power = 1.6f; left.strips = 8; left.horizontal = true;

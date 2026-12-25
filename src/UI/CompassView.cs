@@ -22,6 +22,7 @@ namespace FlightCompass
         public TextMeshProUGUI modeLabel;
         public TextMeshProUGUI digits;
         public Button modeButton;
+        public Image waypoint;
         public float labelY;
         public float labelSize = 14f;
         public float cardinalSize = 16f;
@@ -38,6 +39,7 @@ namespace FlightCompass
         private float displayedHeading = float.NaN;
         private float labelHeading = float.NaN;
         private int shownDigits = -1;
+        private string waypointIcon;
 
         #region placement
 
@@ -174,6 +176,8 @@ namespace FlightCompass
                 PlaceLabels();
             }
 
+            UpdateWaypoint(vessel);
+
             if (Settings.showDigits)
             {
                 int value = Mathf.RoundToInt(displayedHeading) % 360;
@@ -182,6 +186,66 @@ namespace FlightCompass
                     shownDigits = value;
                     digits.text = value.ToString("000") + "\u00B0";
                 }
+            }
+        }
+
+        /// <summary>
+        /// The active navigation waypoint at its bearing from the vessel, half transparent. Outside the visible part
+        /// of the card it stays at the edge, to show which way to turn. It blinks when the navball marker blinks.
+        /// </summary>
+        private void UpdateWaypoint(Vessel vessel)
+        {
+            NavWaypoint nav = Settings.showWaypoint ? NavWaypoint.fetch : null;
+            double bearing = 0;
+            bool show = nav != null && nav.IsActive && nav.Body == vessel.mainBody && nav.IsVisible()
+                && Heading.TryGetBearing(vessel, nav.Body.GetWorldSurfacePosition(nav.Latitude, nav.Longitude, nav.Height + nav.Altitude), out bearing);
+            if (!show)
+            {
+                if (waypoint.enabled)
+                {
+                    waypoint.enabled = false;
+                }
+                return;
+            }
+
+            if (nav.TextureID != waypointIcon)
+            {
+                waypointIcon = nav.TextureID;
+                waypoint.sprite = WaypointSprite(nav.TextureID);
+            }
+            if (waypoint.sprite == null)
+            {
+                waypoint.enabled = false;
+                return;
+            }
+            Color tint = nav.Color;
+            tint.a = Settings.waypointOpacity;
+            if (waypoint.color != tint)
+            {
+                waypoint.color = tint;
+            }
+
+            // the bearing closest to the heading, so the marker doesn't jump across north
+            float degree = card.Heading + Mathf.DeltaAngle(card.Heading, (float)bearing);
+            float edge = card.rectTransform.rect.width * 0.5f;
+            waypoint.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(card.DegreeToX(degree), -edge, edge), 0f);
+            if (!waypoint.enabled)
+            {
+                waypoint.enabled = true;
+            }
+        }
+
+        /// <summary>The icon the navball uses (FinePrint loads and caches it on first use)</summary>
+        private static Sprite WaypointSprite(string icon)
+        {
+            try
+            {
+                return FinePrint.ContractDefs.sprites != null ? FinePrint.ContractDefs.sprites[icon] : null;
+            }
+            catch (System.Exception e)
+            {
+                Log.UserWarning("no waypoint icon " + icon + ": " + e.Message);
+                return null;
             }
         }
 

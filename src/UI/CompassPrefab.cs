@@ -19,6 +19,7 @@ namespace FlightCompass
         private const float windowInsetY = 6f;
         private const int labelCount = 6;
         private const float longTick = 8f;
+        private const float waypointSize = 20f;
 
         // measured on the stock altimeter frame (about 138,147,156 at the top, 70,79,88 at the bottom)
         private static readonly Color frameTop = new Color(0.54f, 0.58f, 0.61f);
@@ -90,6 +91,15 @@ namespace FlightCompass
                 labels[i].enabled = false;
             }
 
+            // the active waypoint, in its navball icon and color; over the labels, below the lubber line
+            RectTransform waypointRect = NewRect("Waypoint", viewport);
+            waypointRect.anchorMin = waypointRect.anchorMax = new Vector2(0.5f, 0.5f);
+            waypointRect.sizeDelta = new Vector2(waypointSize, waypointSize);
+            Image waypoint = waypointRect.gameObject.AddComponent<Image>();
+            waypoint.preserveAspect = true;
+            waypoint.raycastTarget = false;
+            waypoint.enabled = false;
+
             // the card drum turning away at the edges
             float shadeWidth = viewWidth * 0.22f;
             Shade(viewport, "ShadeLeft", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), shadeWidth,
@@ -134,6 +144,7 @@ namespace FlightCompass
             view.modeLabel = modeLabel;
             view.digits = digits;
             view.modeButton = button;
+            view.waypoint = waypoint;
             view.labelY = -viewHeight * 0.5f + longTick + 10f;
             view.labelColor = labelColor;
             view.northColor = northColor;

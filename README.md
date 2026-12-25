@@ -9,6 +9,10 @@ styled to match the stock flight UI.
   - **HDG**: heading of the active vessel, using the same reference as the navball (the part you control from).
     When the nose points nearly straight up, it uses the top of the cockpit instead.
   - **CAM**: the direction the camera looks (in IVA, the direction the Kerbal looks).
+- The active navigation waypoint (the one on the navball) shows on the card at its bearing, in its navball icon and
+  color at 50 % opacity, so the card stays readable. Outside the visible part of the card it waits at the edge,
+  and it blinks when the navball marker blinks. With the default reversed card it appears on the opposite side of
+  the turn, like the numbers do; `reversedCard = False` puts it on the side you turn to.
 - It is part of the altimeter: its edges line up with the altimeter's lower corners and it tucks under its frame.
   It slides, scales and hides (F2) together with the altimeter, and hides in map view.
 
@@ -21,9 +25,10 @@ hierarchy just behind the altimeter frame.
 - `RoundedPanel`: the bezel and the window, a rounded rectangle mesh with gradient, rim and anti-aliased edge
 - `CompassCard`: all tick marks as one mesh, rebuilt only when the heading changes
 - `ShadeGraphic`: the dark card edges and the glass reflection
-- `CompassView`: heading, the few visible labels (a reused pool of TMP texts), the HDG/CAM switch
+- `CompassView`: heading, the few visible labels (a reused pool of TMP texts), the waypoint marker, the HDG/CAM switch
 
-`tools/preview/preview.sh` draws the compass without KSP: it runs the real mesh code with Mono.
+`tools/preview/preview.sh` draws the compass without KSP: it runs the real mesh code with Mono
+(`WAYPOINT=<bearing>` adds a stand-in waypoint marker).
 
 ## Settings
 
@@ -38,6 +43,8 @@ Only edit it while KSP isn't running.
 | scale | 1 | extra size factor on top of the altimeter's scale |
 | xOffset / yOffset | 0 | moves the compass (positive = right / down) |
 | damping | 10 | how fast the card follows the heading; 0 = instant |
+| showWaypoint | True | show the active navigation waypoint on the card |
+| waypointOpacity | 0.5 | opacity of the waypoint marker |
 
 ## Building
 

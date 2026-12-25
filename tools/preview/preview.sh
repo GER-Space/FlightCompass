@@ -5,6 +5,7 @@
 # so it differs a little from KSP's font.
 #
 #   tools/preview/preview.sh <KSP_x64_Data/Managed> <out folder> [heading ...]
+#   WAYPOINT=<bearing> tools/preview/preview.sh ...    also draws a waypoint marker (a stand-in shape)
 #
 # Needs Mono (csc, mono) and Python 3 with numpy and Pillow.
 set -euo pipefail
@@ -21,7 +22,7 @@ done
 csc -nologo -nostdlib -noconfig -target:exe -out:"$out/Preview.exe" "${refs[@]}" "$here/Preview.cs" $(find "$repo/src" -name '*.cs')
 for heading in "${headings[@]}"; do
     # Mono complains about Unity's attributes on stdout; only the mesh lines are kept
-    mono "$out/Preview.exe" "$heading" 2>/dev/null | grep -v "^Can't find" > "$out/mesh_$heading.txt"
+    mono "$out/Preview.exe" "$heading" ${WAYPOINT:-} 2>/dev/null | grep -v "^Can't find" > "$out/mesh_$heading.txt"
     python3 "$here/raster.py" "$out/mesh_$heading.txt" "$heading"
     echo "$out/mesh_$heading.png"
 done
