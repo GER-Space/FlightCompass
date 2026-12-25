@@ -16,23 +16,10 @@ namespace FlightCompass
         internal static bool TryGet(Vessel vessel, bool cameraMode, out double heading)
         {
             heading = 0;
-            CelestialBody body = vessel.mainBody;
-            if (body == null)
+            if (!LocalFrame(vessel, out Vector3d up, out Vector3d north, out Vector3d east))
             {
                 return false;
             }
-
-            Vector3d position = vessel.CoMD;
-            Vector3d up = (position - body.position).normalized;
-            Vector3d northPole = body.position + (Vector3d)body.transform.up * body.Radius;
-            Vector3d north = Vector3d.Exclude(up, northPole - position);
-            if (north.sqrMagnitude < 1e-6)
-            {
-                // standing exactly on a pole
-                return false;
-            }
-            north = north.normalized;
-            Vector3d east = Vector3d.Cross(up, north);
 
             Vector3 forward;
             Vector3 fallback;
@@ -52,12 +39,57 @@ namespace FlightCompass
                 }
             }
 
-            heading = Math.Atan2(Vector3d.Dot(direction, east), Vector3d.Dot(direction, north)) * (180.0 / Math.PI);
-            if (heading < 0)
-            {
-                heading += 360.0;
-            }
+            heading = Compass(direction, north, east);
             return true;
+        }
+
+        /// <summary>
+        /// The compass bearing from the vessel to a point in world space (0 = north, 90 = east).
+        /// False when the point is (almost) straight above or below the vessel.
+        /// </summary>
+        internal static bool TryGetBearing(Vessel vessel, Vector3d target, out double bearing)
+        {
+            bearing = 0;
+            if (!LocalFrame(vessel, out Vector3d up, out Vector3d north, out Vector3d east))
+            {
+                return false;
+            }
+            Vector3d direction = Vector3d.Exclude(up, target - vessel.CoMD);
+            if (direction.sqrMagnitude < 1.0)
+            {
+                return false;
+            }
+            bearing = Compass(direction, north, east);
+            return true;
+        }
+
+        /// <summary>Up, north and east at the position of the vessel</summary>
+        private static bool LocalFrame(Vessel vessel, out Vector3d up, out Vector3d north, out Vector3d east)
+        {
+            up = north = east = Vector3d.zero;
+            CelestialBody body = vessel.mainBody;
+            if (body == null)
+            {
+                return false;
+            }
+            Vector3d position = vessel.CoMD;
+            up = (position - body.position).normalized;
+            Vector3d northPole = body.position + (Vector3d)body.transform.up * body.Radius;
+            north = Vector3d.Exclude(up, northPole - position);
+            if (north.sqrMagnitude < 1e-6)
+            {
+                // standing exactly on a pole
+                return false;
+            }
+            north = north.normalized;
+            east = Vector3d.Cross(up, north);
+            return true;
+        }
+
+        private static double Compass(Vector3d horizontal, Vector3d north, Vector3d east)
+        {
+            double degrees = Math.Atan2(Vector3d.Dot(horizontal, east), Vector3d.Dot(horizontal, north)) * (180.0 / Math.PI);
+            return degrees < 0 ? degrees + 360.0 : degrees;
         }
 
         private static bool GetDirections(Vessel vessel, bool cameraMode, out Vector3 forward, out Vector3 fallback)
