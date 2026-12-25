@@ -9,8 +9,21 @@ styled to match the stock flight UI.
   - **HDG**: heading of the active vessel, using the same reference as the navball (the part you control from).
     When the nose points nearly straight up, it uses the top of the cockpit instead.
   - **CAM**: the direction the camera looks (in IVA, the direction the Kerbal looks).
-- When the altimeter buttons slide out, the compass moves down with them so it never covers them.
-- Its edges line up with the altimeter's lower corners and it tucks under its frame. It scales with the altimeter's UI scale, and hides in map view and when the UI is hidden (F2).
+- It is part of the altimeter: its edges line up with the altimeter's lower corners and it tucks under its frame.
+  It slides, scales and hides (F2) together with the altimeter, and hides in map view.
+
+## How it's built
+
+The compass is uGUI, built in code like Foothold's UI: no Unity project, no asset bundle, no textures.
+`CompassPrefab` builds a template once; each flight scene gets an instance of it, placed inside the altimeter's
+hierarchy just behind the altimeter frame.
+
+- `RoundedPanel`: the bezel and the window, a rounded rectangle mesh with gradient, rim and anti-aliased edge
+- `CompassCard`: all tick marks as one mesh, rebuilt only when the heading changes
+- `ShadeGraphic`: the dark card edges and the glass reflection
+- `CompassView`: heading, the few visible labels (a reused pool of TMP texts), the HDG/CAM switch
+
+`tools/preview/preview.sh` draws the compass without KSP: it runs the real mesh code with Mono.
 
 ## Settings
 
@@ -22,11 +35,9 @@ Only edit it while KSP isn't running.
 | cameraMode | False | starting mode (the mod saves the last one you used) |
 | reversedCard | True | True = card reads like a real whiskey compass, False = numbers get bigger to the right |
 | showDigits | True | show the heading as a number on the right side |
-| useStockFrame | True | reuse the altimeter frame sprite if possible, otherwise use a built-in dark bezel |
-| scale | 1 | extra size factor |
+| scale | 1 | extra size factor on top of the altimeter's scale |
 | xOffset / yOffset | 0 | moves the compass (positive = right / down) |
 | damping | 10 | how fast the card follows the heading; 0 = instant |
-| matchWidth | 0 | 0 = fixed width that lines up with the altimeter's lower corners; otherwise a fraction of the altimeter width |
 
 ## Building
 
